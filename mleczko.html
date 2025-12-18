@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mleczko">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Mleczko">
+    <meta name="msapplication-TileColor" content="#667eea">
+    
+    <title>🥛 Mleczko App</title>
+    
+    <!-- PWA Manifest (inline) -->
+    <link rel="manifest" href="data:application/json,{
+        &quot;name&quot;: &quot;Mleczko App&quot;,
+        &quot;short_name&quot;: &quot;Mleczko&quot;,
+        &quot;description&quot;: &quot;Oceniaj swoje mleczka!&quot;,
+        &quot;start_url&quot;: &quot;.&quot;,
+        &quot;display&quot;: &quot;standalone&quot;,
+        &quot;background_color&quot;: &quot;#667eea&quot;,
+        &quot;theme_color&quot;: &quot;#667eea&quot;,
+        &quot;orientation&quot;: &quot;portrait&quot;,
+        &quot;icons&quot;: [
+            {
+                &quot;src&quot;: &quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100' rx='20'/><text x='50' y='68' font-size='50' text-anchor='middle'>🥛</text></svg>&quot;,
+                &quot;sizes&quot;: &quot;192x192&quot;,
+                &quot;type&quot;: &quot;image/svg+xml&quot;,
+                &quot;purpose&quot;: &quot;any maskable&quot;
+            }
+        ]
+    }">
+    
+    <!-- Ikona dla iOS -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100' rx='20'/><text x='50' y='68' font-size='50' text-anchor='middle'>🥛</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            color: white;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .rating-display {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .rating-value {
+            font-size: 5em;
+            font-weight: bold;
+        }
+
+        .rating-slider {
+            width: 100%;
+            height: 40px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #ff6b6b 0%, #ffd93d 50%, #6bcb77 100%);
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .rating-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-rank {
+            width: 35px;
+            height: 35px;
+            background: #FFD700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-rank.silver { background: #C0C0C0; }
+        .leaderboard-rank.bronze { background: #CD7F32; }
+        .leaderboard-rank.normal { background: rgba(255,255,255,0.3); color: white; }
+
+        .leaderboard-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .leaderboard-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leaderboard-sub {
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+
+        .leaderboard-value {
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: right;
+            margin-left: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .tab:first-child { border-radius: 10px 0 0 10px; }
+        .tab:last-child { border-radius: 0 10px 10px 0; }
+        .tab.active { background: rgba(255,255,255,0.3); }
+
+        .nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            opacity: 0.7;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.5);
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.5);
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            font-size: 3em;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .main-content {
+            padding-bottom: 100px;
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        .switch-link a {
+            color: white;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.7;
+        }
+
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            top: calc(20px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Install Banner */
+        .install-banner {
+            position: fixed;
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 999;
+            display: none;
+        }
+
+        .install-banner h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .install-banner p {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .install-banner .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .install-banner .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .install-banner .btn-install {
+            background: #667eea;
+            color: white;
+        }
+
+        .install-banner .btn-close {
+            background: #eee;
+            color: #666;
+        }
+
+        /* Offline indicator */
+        .offline-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #f44336;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            z-index: 1001;
+            display: none;
+        }
+
+        .offline-bar.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Offline indicator -->
+    <div class="offline-bar" id="offlineBar">📴 Brak połączenia z internetem</div>
+
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <h3>📱 Zainstaluj aplikację!</h3>
+        <p>Dodaj Mleczko do ekranu głównego, aby mieć szybki dostęp.</p>
+        <div class="btn-row">
+            <button class="btn btn-close" onclick="hideInstallBanner()">Później</button>
+            <button class="btn btn-install" onclick="installApp()">Zainstaluj</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- EKRAN LOGOWANIA -->
+        <div id="loginScreen" class="screen active">
+            <div class="logo">🥛</div>
+            <h1>Mleczko</h1>
+            <h2>Zaloguj się</h2>
+            
+            <div id="loginMessage"></div>
+            
+            <div class="card">
+                <div class="input-group">
+                    <label>Nick</label>
+                    <input type="text" id="loginNick" placeholder="Twój nick" autocapitalize="off" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label>Hasło</label>
+                    <input type="password" id="loginPassword" placeholder="Twoje hasło" autocomplete="current-password">
+                </div>
+                <button class="btn btn-primary" onclick="login()">🔓 Zaloguj się</button>
+            </div>
+            
+            <div class="switch-link">
+                Nie masz konta? <a onclick="showScreen('registerScreen')">Zarejestruj się</a>
+            </div>
+        </div>
+
+        <!-- EKRAN REJESTRACJI -->
+        <div id="registerScreen" class="screen">
+            <div class="logo">🥛</div>
+            <h1>Mleczko</h1>
+            <h2>Załóż konto</h2>
+            
+            <div id="registerMessage"></div>
+            
+            <div class="card">
+                <div class="input-group">
+                    <label>Nick</label>
+                    <input type="text" id="registerNick" placeholder="Wymyśl nick" autocapitalize="off">
+                </div>
+                <div class="input-group">
+                    <label>Hasło</label>
+                    <input type="password" id="registerPassword" placeholder="Wymyśl hasło (min. 6 znaków)">
+                </div>
+                <button class="btn btn-primary" onclick="register()">📝 Zarejestruj się</button>
+            </div>
+            
+            <div class="switch-link">
+                Masz już konto? <a onclick="showScreen('loginScreen')">Zaloguj się</a>
+            </div>
+        </div>
+
+        <!-- EKRAN GŁÓWNY -->
+        <div id="mainScreen" class="screen">
+            <div class="main-content">
+                <div class="user-info">
+                    👋 <strong id="currentUserNick">-</strong>
+                </div>
+
+                <div class="card">
+                    <h2 style="margin-bottom: 15px;">🥛 Oceń Mleczko!</h2>
+                    
+                    <div class="rating-display">
+                        <div class="rating-value" id="ratingValue">50</div>
+                        <div>/ 101</div>
+                    </div>
+                    
+                    <input type="range" min="0" max="101" value="50" class="rating-slider" id="ratingSlider" oninput="updateRatingDisplay()">
+                    
+                    <br><br>
+                    <button class="btn btn-primary" onclick="submitRating()">✅ Zapisz ocenę</button>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Twoje statystyki</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="myMleczka">0</div>
+                            <div class="stat-label">Wypitych</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="myAverage">-</div>
+                            <div class="stat-label">Średnia</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EKRAN LEADERBOARD -->
+        <div id="leaderboardScreen" class="screen">
+            <div class="main-content">
+                <h1 style="font-size: 1.8em; margin-bottom: 20px;">🏆 Rankingi</h1>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('count')" id="tabCount">🥛 Ilość</button>
+                    <button class="tab" onclick="switchTab('rating')" id="tabRating">⭐ Średnia</button>
+                </div>
+
+                <div id="leaderboardCount" class="leaderboard-content">
+                    <div class="loading">
+                        <div class="spinner">🥛</div>
+                    </div>
+                </div>
+
+                <div id="leaderboardRating" class="leaderboard-content" style="display: none;">
+                    <div class="loading">
+                        <div class="spinner">🥛</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EKRAN PROFIL -->
+        <div id="profileScreen" class="screen">
+            <div class="main-content">
+                <h1 style="font-size: 1.8em; margin-bottom: 20px;">👤 Profil</h1>
+                
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 4em;">🥛</div>
+                        <h2 id="profileNick">-</h2>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="profileMleczka">0</div>
+                            <div class="stat-label">Mleczek</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="profileAverage">-</div>
+                            <div class="stat-label">Średnia</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger" onclick="logout()">🚪 Wyloguj się</button>
+            </div>
+        </div>
+
+        <!-- NAWIGACJA -->
+        <nav class="nav" id="mainNav" style="display: none;">
+            <button class="nav-item active" onclick="navigate('mainScreen', this)">
+                <span class="nav-icon">🥛</span>
+                Oceń
+            </button>
+            <button class="nav-item" onclick="navigate('leaderboardScreen', this)">
+                <span class="nav-icon">🏆</span>
+                Ranking
+            </button>
+            <button class="nav-item" onclick="navigate('profileScreen', this)">
+                <span class="nav-icon">👤</span>
+                Profil
+            </button>
+        </nav>
+    </div>
+
+    <!-- FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ============================================
+        // 🔥 FIREBASE CONFIG - WKLEJ SWOJE DANE! 🔥
+        // ============================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyDOZy1f9dPdwihtglZTUcmxjLcQ9xQZYlk",
+  authDomain: "peak-1f10b.firebaseapp.com",
+  projectId: "peak-1f10b",
+  storageBucket: "peak-1f10b.firebasestorage.app",
+  messagingSenderId: "489998491160",
+  appId: "1:489998491160:web:901bcd95b46a2bfc6aad6d",
+  measurementId: "G-TD5K67V1S9"
+};
+
+        // ============================================
+        // PWA - Service Worker & Install
+        // ============================================
+        let deferredPrompt = null;
+
+        // Rejestracja Service Worker
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'mleczko-v1';
+                const urlsToCache = ['/'];
+                
+                self.addEventListener('install', e => {
+                    e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache)));
+                    self.skipWaiting();
+                });
+                
+                self.addEventListener('fetch', e => {
+                    e.respondWith(
+                        fetch(e.request).catch(() => caches.match(e.request))
+                    );
+                });
+            `;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl).then(reg => {
+                console.log('✅ Service Worker zarejestrowany');
+            }).catch(err => {
+                console.log('SW error:', err);
+            });
+        }
+
+        // Nasłuchuj na możliwość instalacji
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Pokaż banner po 3 sekundach
+            setTimeout(() => {
+                if (deferredPrompt) {
+                    document.getElementById('installBanner').style.display = 'block';
+                }
+            }, 3000);
+        });
+
+        function installApp() {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((result) => {
+                if (result.outcome === 'accepted') {
+                    showToast('🎉 Aplikacja zainstalowana!');
+                }
+                deferredPrompt = null;
+                hideInstallBanner();
+            });
+        }
+
+        function hideInstallBanner() {
+            document.getElementById('installBanner').style.display = 'none';
+        }
+
+        // Sprawdzaj status sieci
+        window.addEventListener('online', () => {
+            document.getElementById('offlineBar').classList.remove('show');
+        });
+
+        window.addEventListener('offline', () => {
+            document.getElementById('offlineBar').classList.add('show');
+        });
+
+        // ============================================
+        // FIREBASE INIT
+        // ============================================
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Włącz offline persistence
+        db.enablePersistence().catch(err => console.log('Persistence error:', err));
+
+        const EMAIL_DOMAIN = "@mleczko.app";
+
+        function nickToEmail(nick) {
+            return nick.toLowerCase().trim() + EMAIL_DOMAIN;
+        }
+
+        let currentUser = null;
+        let currentUserData = null;
+
+        // ============================================
+        // AUTH LISTENER
+        // ============================================
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserData();
+                showMainApp();
+            } else {
+                currentUser = null;
+                currentUserData = null;
+                hideMainApp();
+            }
+        });
+
+        // ============================================
+        // UI FUNCTIONS
+        // ============================================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showMainApp() {
+            document.getElementById('mainNav').style.display = 'flex';
+            showScreen('mainScreen');
+            updateUI();
+            loadLeaderboards();
+        }
+
+        function hideMainApp() {
+            document.getElementById('mainNav').style.display = 'none';
+            showScreen('loginScreen');
+        }
+
+        function showMessage(elementId, message, isError = true) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="message ${isError ? 'error' : 'success'}">${message}</div>`;
+            setTimeout(() => el.innerHTML = '', 3000);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ============================================
+        // AUTH FUNCTIONS
+        // ============================================
+        async function register() {
+            const nick = document.getElementById('registerNick').value.trim();
+            const password = document.getElementById('registerPassword').value;
+
+            if (!nick || !password) {
+                showMessage('registerMessage', 'Wypełnij wszystkie pola!');
+                return;
+            }
+
+            if (nick.length < 3) {
+                showMessage('registerMessage', 'Nick min. 3 znaki!');
+                return;
+            }
+
+            if (password.length < 6) {
+                showMessage('registerMessage', 'Hasło min. 6 znaków!');
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9_]+$/.test(nick)) {
+                showMessage('registerMessage', 'Nick: tylko litery, cyfry i _');
+                return;
+            }
+
+            try {
+                const email = nickToEmail(nick);
+                
+                const nickCheck = await db.collection('users').where('nickLower', '==', nick.toLowerCase()).get();
+                if (!nickCheck.empty) {
+                    showMessage('registerMessage', 'Ten nick jest zajęty!');
+                    return;
+                }
+
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                
+                await db.collection('users').doc(userCredential.user.uid).set({
+                    nick: nick,
+                    nickLower: nick.toLowerCase(),
+                    totalMleczek: 0,
+                    sumRatings: 0,
+                    averageRating: 0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                showMessage('registerMessage', '✅ Konto utworzone!', false);
+            } catch (error) {
+                if (error.code === 'auth/email-already-in-use') {
+                    showMessage('registerMessage', 'Ten nick jest zajęty!');
+                } else {
+                    showMessage('registerMessage', 'Błąd: ' + error.message);
+                }
+            }
+        }
+
+        async function login() {
+            const nick = document.getElementById('loginNick').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!nick || !password) {
+                showMessage('loginMessage', 'Wypełnij wszystkie pola!');
+                return;
+            }
+
+            try {
+                const email = nickToEmail(nick);
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                showMessage('loginMessage', 'Nieprawidłowy nick lub hasło!');
+            }
+        }
+
+        async function logout() {
+            await auth.signOut();
+        }
+
+        async function loadUserData() {
+            if (!currentUser) return;
+            
+            const doc = await db.collection('users').doc(currentUser.uid).get();
+            if (doc.exists) {
+                currentUserData = doc.data();
+            }
+        }
+
+        // ============================================
+        // APP FUNCTIONS
+        // ============================================
+        function updateUI() {
+            if (!currentUserData) return;
+
+            const nick = currentUserData.nick || 'Anonim';
+            const mleczka = currentUserData.totalMleczek || 0;
+            const avg = currentUserData.averageRating || 0;
+            const avgDisplay = mleczka > 0 ? avg.toFixed(1) : '-';
+
+            document.getElementById('currentUserNick').textContent = nick;
+            document.getElementById('myMleczka').textContent = mleczka;
+            document.getElementById('myAverage').textContent = avgDisplay;
+            document.getElementById('profileNick').textContent = nick;
+            document.getElementById('profileMleczka').textContent = mleczka;
+            document.getElementById('profileAverage').textContent = avgDisplay;
+        }
+
+        function updateRatingDisplay() {
+            document.getElementById('ratingValue').textContent = document.getElementById('ratingSlider').value;
+        }
+
+        async function submitRating() {
+            if (!currentUser || !currentUserData) return;
+
+            const rating = parseInt(document.getElementById('ratingSlider').value);
+            
+            try {
+                const userRef = db.collection('users').doc(currentUser.uid);
+                
+                const newTotal = (currentUserData.totalMleczek || 0) + 1;
+                const newSum = (currentUserData.sumRatings || 0) + rating;
+                const newAverage = newSum / newTotal;
+
+                await userRef.update({
+                    totalMleczek: newTotal,
+                    sumRatings: newSum,
+                    averageRating: newAverage
+                });
+
+                await db.collection('ratings').add({
+                    odSiebie: currentUser.uid,
+                    nick: currentUserData.nick,
+                    rating: rating,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                currentUserData.totalMleczek = newTotal;
+                currentUserData.sumRatings = newSum;
+                currentUserData.averageRating = newAverage;
+
+                updateUI();
+                loadLeaderboards();
+
+                showToast('🥛 Mleczko #' + newTotal + ' ocenione na ' + rating + '!');
+                
+                document.getElementById('ratingSlider').value = 50;
+                updateRatingDisplay();
+
+            } catch (error) {
+                showToast('❌ Błąd zapisu!');
+            }
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function navigate(screenId, btn) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            btn.classList.add('active');
+            showScreen(screenId);
+            
+            if (screenId === 'leaderboardScreen') {
+                loadLeaderboards();
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('tabCount').classList.remove('active');
+            document.getElementById('tabRating').classList.remove('active');
+            document.getElementById('leaderboardCount').style.display = 'none';
+            document.getElementById('leaderboardRating').style.display = 'none';
+
+            if (tab === 'count') {
+                document.getElementById('tabCount').classList.add('active');
+                document.getElementById('leaderboardCount').style.display = 'block';
+            } else {
+                document.getElementById('tabRating').classList.add('active');
+                document.getElementById('leaderboardRating').style.display = 'block';
+            }
+        }
+
+        // ============================================
+        // LEADERBOARDS
+        // ============================================
+        async function loadLeaderboards() {
+            try {
+                const allUsersSnapshot = await db.collection('users').get();
+                
+                let allUsers = [];
+                allUsersSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    allUsers.push({
+                        nick: data.nick || 'Anonim',
+                        totalMleczek: data.totalMleczek || 0,
+                        averageRating: data.averageRating || 0
+                    });
+                });
+
+                // TOP ILOŚĆ
+                const sortedByCount = [...allUsers]
+                    .filter(u => u.totalMleczek > 0)
+                    .sort((a, b) => b.totalMleczek - a.totalMleczek)
+                    .slice(0, 20);
+
+                let countHtml = '';
+                if (sortedByCount.length === 0) {
+                    countHtml = '<div class="empty-state"><div class="icon">🥛</div><p>Brak danych</p></div>';
+                } else {
+                    sortedByCount.forEach((user, index) => {
+                        countHtml += createLeaderboardItem(index + 1, user.nick, user.totalMleczek, '🥛', 'Śr: ' + user.averageRating.toFixed(1));
+                    });
+                }
+                document.getElementById('leaderboardCount').innerHTML = countHtml;
+
+                // TOP ŚREDNIA
+                const sortedByRating = [...allUsers]
+                    .filter(u => u.totalMleczek > 0)
+                    .sort((a, b) => b.averageRating - a.averageRating)
+                    .slice(0, 20);
+
+                let ratingHtml = '';
+                if (sortedByRating.length === 0) {
+                    ratingHtml = '<div class="empty-state"><div class="icon">⭐</div><p>Brak danych</p></div>';
+                } else {
+                    sortedByRating.forEach((user, index) => {
+                        ratingHtml += createLeaderboardItem(index + 1, user.nick, user.averageRating.toFixed(1), '⭐', user.totalMleczek + ' mleczek');
+                    });
+                }
+                document.getElementById('leaderboardRating').innerHTML = ratingHtml;
+
+            } catch (error) {
+                console.error('Błąd:', error);
+            }
+        }
+
+        function createLeaderboardItem(rank, nick, value, icon, subtitle) {
+            let rankClass = 'normal';
+            if (rank === 1) rankClass = '';
+            else if (rank === 2) rankClass = 'silver';
+            else if (rank === 3) rankClass = 'bronze';
+
+            return `
+                <div class="leaderboard-item">
+                    <div class="leaderboard-rank ${rankClass}">${rank}</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">${nick}</div>
+                        <div class="leaderboard-sub">${subtitle}</div>
+                    </div>
+                    <div class="leaderboard-value">${value} ${icon}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
